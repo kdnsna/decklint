@@ -6,6 +6,7 @@ from pathlib import Path
 import jsonschema
 import yaml
 
+import decklint
 from decklint.model import load_deck
 from decklint.render import render_deck
 from decklint.report import build_report
@@ -105,6 +106,23 @@ def test_readme_leads_with_single_product_promise() -> None:
     assert "does not upload" in readme.lower()
     assert "examples/reports/good-deck.html" in readme
     assert "examples/reports/bad-deck.html" in readme
+
+
+def test_v02_public_surface_is_chinese_first_and_exposes_compare() -> None:
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    first_screen = "\n".join(readme.splitlines()[:40])
+    skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+
+    assert "PPT 质量基础设施" in first_screen
+    assert "decklint compare" in readme
+    assert "GitHub Release" in first_screen
+    assert "uvx decklint audit" not in first_screen
+    assert "decklint compare" in skill
+    assert len(skill.splitlines()) <= 100
+
+
+def test_version_is_020() -> None:
+    assert decklint.__version__ == "0.2.0"
 
 
 def test_corpus_contains_thirty_public_synthetic_pptx_files() -> None:
