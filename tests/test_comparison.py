@@ -5,7 +5,12 @@ from pathlib import Path
 
 import pytest
 
-from decklint.comparison import ComparisonError, load_audit_report, match_findings
+from decklint.comparison import (
+    ComparisonError,
+    compare_reports,
+    load_audit_report,
+    match_findings,
+)
 
 from .report_factory import make_report
 
@@ -73,3 +78,37 @@ def test_moved_finding_is_resolved_then_new() -> None:
 
     assert len(result.resolved) == len(result.new) == 1
     assert result.persistent == []
+
+
+def test_compare_reports_fails_for_score_drop() -> None:
+    result = compare_reports(
+        make_report(score=90),
+        make_report(score=89),
+        threshold="high",
+    )
+
+    assert result["gate"]["passed"] is False
+    assert "overall-score-decreased" in result["gate"]["failureReasons"]
+
+
+def test_compare_reports_fails_for_new_high_confidence_finding() -> None:
+    new_item = finding("readability.small-font", 1, "new-high")
+
+    result = compare_reports(
+        make_report(score=90),
+        make_report(score=95, findings=[new_item]),
+        threshold="high",
+    )
+
+    assert result["gate"]["passed"] is False
+    assert "new-high-confidence-finding" in result["gate"]["failureReasons"]
+
+
+def test_none_threshold_is_observational() -> None:
+    result = compare_reports(
+        make_report(score=90),
+        make_report(score=80),
+        threshold="none",
+    )
+
+    assert result["gate"]["passed"] is True

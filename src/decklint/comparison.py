@@ -7,6 +7,7 @@ from pathlib import Path
 
 
 MAX_REPORT_BYTES = 100 * 1024 * 1024
+SEVERITY_RANK = {"low": 1, "medium": 2, "high": 3, "critical": 4}
 
 
 class ComparisonError(ValueError):
@@ -63,6 +64,88 @@ def match_findings(
         resolved.extend(left[paired:])
         new.extend(right[paired:])
     return FindingMatch(resolved=resolved, persistent=persistent, new=new)
+
+
+def _dict_field(container: dict[str, object], key: str) -> dict[str, object]:
+    value = container.get(key)
+    if not isinstance(value, dict):
+        raise ComparisonError(f"Audit report field must be an object: {key}")
+    return value
+
+
+def _list_field(container: dict[str, object], key: str) -> list[dict[str, object]]:
+    value = container.get(key)
+    if not isinstance(value, list) or not all(isinstance(item, dict) for item in value):
+        raise ComparisonError(f"Audit report field must be an object array: {key}")
+    return value
+
+
+def _delta_map(
+    before: dict[str, object],
+    after: dict[str, object],
+) -> dict[str, dict[str, int]]:
+    return {
+        key: {
+            "before": int(before.get(key, 0)),
+            "after": int(after.get(key, 0)),
+            "delta": int(after.get(key, 0)) - int(before.get(key, 0)),
+        }
+        for key in sorted(set(before) | set(after))
+    }
+
+
+def compare_reports(
+    before: dict[str, object],
+    after: dict[str, object],
+    *,
+    threshold: str = "high",
+) -> dict[str, object]:
+    if threshold not in {"none", *SEVERITY_RANK}:
+        raise ComparisonError(f"Unsupported regression threshold: {threshold}")
+    before_findings = _list_field(before, "findings")
+    after_findings = _list_field(after, "findings")
+    matches = match_findings(before_findings, after_findings)
+    before_scores = _dict_field(before, "scores")
+    after_scores = _dict_field(after, "scores")
+    score_before = int(before_scores.get("overall", 0))
+    score_after = int(after_scores.get("overall", 0))
+    reasons: list[str] = []
+    if threshold != "none" and score_after < score_before:
+        reasons.append("overall-score-decreased")
+    if threshold != "none":
+        threshold_rank = SEVERITY_RANK[threshold]
+        if any(
+            item.get("confidence") == "high"
+            and SEVERITY_RANK.get(str(item.get("severity")), 0) >= threshold_rank
+            for item in matches.new
+        ):
+            reasons.append("new-high-confidence-finding")
+    return {
+        "schemaVersion": "decklint-comparison/v1",
+        "scores": {
+            "overall": {
+                "before": score_before,
+                "after": score_after,
+                "delta": score_after - score_before,
+            },
+            "categories": _delta_map(
+                _dict_field(before_scores, "categories"),
+                _dict_field(after_scores, "categories"),
+            ),
+        },
+        "severity": _delta_map(
+            _dict_field(before, "summary"),
+            _dict_field(after, "summary"),
+        ),
+        "resolved": matches.resolved,
+        "persistent": matches.persistent,
+        "new": matches.new,
+        "gate": {
+            "threshold": threshold,
+            "passed": not reasons,
+            "failureReasons": reasons,
+        },
+    }
 
 
 def load_audit_report(path: Path) -> dict[str, object]:
