@@ -128,7 +128,7 @@ Schema 不包含绝对路径。相同输入多次运行必须生成字节级稳�
 - `src/decklint/model.py`：提供语义标题推断所需的标准化文本几何信息。
 - `src/decklint/rules.py`：实现 profile 专属标题判断。
 - `src/decklint/report.py`：在每页报告中发布 `titleSource`。
-- `schema/decklint-report-v1.schema.json`：以向后兼容方式允许新增 `titleSource`，不改变 v1 标识。
+- `schema/decklint-report-v1.schema.json`：以可选字段方式允许新增 `titleSource`，不改变 v1 标识；0.1 报告继续通过校验。
 - `schema/decklint-comparison-v1.schema.json`：公开比较合同。
 - `tests/test_comparison.py`：匹配、分数变化、门禁、损坏输入和确定性测试。
 - `tests/test_ai_generated_titles.py`：阳性、阴性、边界及 baseline 不变测试。
