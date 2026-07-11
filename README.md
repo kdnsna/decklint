@@ -1,4 +1,8 @@
-# DeckLint
+# DeckLint has moved to PPTLint
+
+> **已有 PPT，想在发送或演示前检查问题？请使用 [PPTLint](https://github.com/kdnsna/pptlint)。**
+
+PPTLint 用普通人可以直接理解的“可以交付／建议检查／暂勿交付”结果，告诉你最先应该修改哪几页。这个仓库保留 v0.2 Action 和历史报告，避免旧调用突然失效，但不再增加新功能。
 
 > **面向 PowerPoint 的本地 PPT 质量基础设施。** 在交付前发现损坏、难读、栅格化、不一致、无障碍与隐私风险。
 
