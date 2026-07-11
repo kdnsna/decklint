@@ -14,11 +14,12 @@
     .proof{display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid var(--line);border-bottom:2px solid var(--line)}.metric{padding:28px 20px;border-right:2px solid var(--line)}.metric:last-child{border-right:0}.metric strong{display:block;font:700 48px/1 Consolas,monospace}.metric span{color:var(--muted)}
     .delta{color:var(--ok)}.resolved{color:var(--signal)}img{width:100%;height:auto;border:2px solid var(--line);margin-top:24px}
     pre{overflow:auto;background:var(--ink);color:var(--paper);padding:24px;font:16px/1.6 Consolas,monospace}.links{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.links a{padding:16px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:#fff}.note{font-size:16px;border-left:4px solid var(--signal);padding-left:16px}
-    footer{margin-top:80px;padding-top:24px;border-top:2px solid var(--line);font-size:16px;color:var(--muted)}
+    .migration{padding:18px 20px;background:#fff;border-left:6px solid var(--signal);margin-bottom:34px}.migration strong,.migration span{display:block}.migration a{color:var(--ink)}footer{margin-top:80px;padding-top:24px;border-top:2px solid var(--line);font-size:16px;color:var(--muted)}
     @media(max-width:760px){.proof,.links{grid-template-columns:1fr}.metric{border-right:0;border-bottom:1px solid var(--line)}h1{font-size:48px}}
   </style>
 </head>
 <body><main>
+  <div class="migration"><strong>DeckLint has moved to PPTLint</strong><span>已有 PPT，想在发送或演示前检查问题？请前往 <a href="https://github.com/kdnsna/pptlint">PPTLint</a>。这里保留旧版本和历史报告。</span></div>
   <div class="eyebrow">DECKLINT / v0.2</div>
   <h1>Lighthouse for PowerPoint</h1>
   <p>在本机、只读地审计 PPTX，并用可离线打开的 HTML 与稳定 JSON 证明修复是否有效。DeckLint 不上传文件、不调用模型、不修改源演示文稿。</p>

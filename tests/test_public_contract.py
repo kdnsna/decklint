@@ -20,6 +20,17 @@ from .pptx_factory import write_pptx
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def test_archived_project_leads_with_pptlint_migration() -> None:
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    site = (ROOT / "site/index.html").read_text(encoding="utf-8")
+    first_screen = "\n".join(readme.splitlines()[:24])
+
+    assert "DeckLint has moved to PPTLint" in first_screen
+    assert "https://github.com/kdnsna/pptlint" in first_screen
+    assert "已有 PPT" in first_screen
+    assert "DeckLint has moved to PPTLint" in site
+
+
 def test_report_matches_published_json_schema(tmp_path: Path) -> None:
     source = write_pptx(tmp_path / "deck.pptx")
     deck = load_deck(source)
