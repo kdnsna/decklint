@@ -5,6 +5,7 @@
 **Lighthouse for PowerPoint — deterministic, local and read-only.**
 
 [![CI](https://github.com/kdnsna/decklint/actions/workflows/ci.yml/badge.svg)](https://github.com/kdnsna/decklint/actions/workflows/ci.yml)
+[![Pages](https://github.com/kdnsna/decklint/actions/workflows/pages.yml/badge.svg)](https://kdnsna.github.io/decklint/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-10233f.svg)](LICENSE)
 
 DeckLint 将 `.pptx` 转换为可离线打开的 HTML 报告和稳定 JSON 合同。它不上传演示文稿、不调用模型，也不修改源文件。
@@ -43,12 +44,14 @@ decklint compare before-report.json after-report.json \
 
 ## 可验证示例
 
+- [真实 Proof Loop：49→100，解决 103 项，新增 0 项](https://kdnsna.github.io/decklint/)：Ultimate PPT Master 生成、DeckLint 审计、定向修复并比较。
+- [前后比较报告](https://kdnsna.github.io/decklint/proof-loop/comparison.html)：critical 9→0、high 92→0，`high` 回归门禁通过。
 - [正常 Deck 报告](examples/reports/good-deck.html)：原生文字、可读字号、无高置信交付阻断。
 - [问题 Deck 报告](examples/reports/bad-deck.html)：全页栅格图、缺少 alt text、小字号和显式低对比度。
 - [审计 JSON Schema](schema/decklint-report-v1.schema.json)：`decklint-report/v1`。
 - [比较 JSON Schema](schema/decklint-comparison-v1.schema.json)：`decklint-comparison/v1`。
 
-Ultimate PPT Master 的真实前后改造案例将在本分支完成全部证据和视觉门禁后加入，README 不预先使用虚构分数。
+案例文件位于 [`examples/proof-loop/`](examples/proof-loop/)。持续存在的 18 项为 9 个低置信阅读顺序提示和 9 页主动保留的讲者备注隐私提示，均不扣分；报告没有隐藏这些风险。
 
 ## 审计范围
 

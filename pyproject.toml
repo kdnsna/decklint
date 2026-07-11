@@ -33,6 +33,7 @@ decklint = "decklint.cli:main"
 Homepage = "https://github.com/kdnsna/decklint"
 Repository = "https://github.com/kdnsna/decklint"
 Issues = "https://github.com/kdnsna/decklint/issues"
+Documentation = "https://kdnsna.github.io/decklint/"
 
 [project.optional-dependencies]
 dev = [
