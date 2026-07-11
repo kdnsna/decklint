@@ -1,18 +1,22 @@
-# DeckLint v0.2 Proof Loop Design
+# DeckLint v0.2「质量闭环」设计规格
 
-**Status:** Approved direction, written specification pending final user review  
-**Release target:** DeckLint `0.2.0` / Git tag `v0.2.0` / floating Action tag `v0`  
-**Primary case:** “从生成到可交付：Ultimate PPT Master × DeckLint”
+**状态：** 用户已确认
 
-## 1. Product Outcome
+**发布目标：** DeckLint `0.2.0`、Git 标签 `v0.2.0`、浮动 Action 标签 `v0`
 
-DeckLint v0.2 turns two independent audit snapshots into a public, offline proof of improvement. It remains a read-only PowerPoint quality tool: DeckLint diagnoses and compares; Ultimate PPT Master interprets the findings and regenerates affected slides. DeckLint never edits a `.pptx`, calls a model, uploads a file, or claims that score movement proves subjective visual quality.
+**联合案例：**《从生成到可交付：Ultimate PPT Master × DeckLint》
 
-The release must make this loop understandable in one sentence:
+**语言与风格：** 严格、正式、中文优先
 
-> Generate a deck, audit it, repair the evidence-backed findings, and prove what improved.
+## 一、产品目标
 
-The core public command is:
+DeckLint v0.2 将两次独立审计结果转换为一份可离线查看、可由机器验证的改进证明。DeckLint 继续坚持只读边界：DeckLint 负责诊断与比较，Ultimate PPT Master 负责理解 findings 并重做受影响页面。DeckLint 不修改 `.pptx`、不调用模型、不上传文件，也不以分数变化替代对主观审美的判断。
+
+对外承诺集中为一句话：
+
+> 生成演示文稿，审计交付风险，修复有证据的问题，并证明哪些质量真正得到改善。
+
+核心命令为：
 
 ```bash
 decklint compare before-report.json after-report.json \
@@ -20,33 +24,42 @@ decklint compare before-report.json after-report.json \
   --fail-on-regression high
 ```
 
-It writes `decklint-comparison.html` and `decklint-comparison.json` and returns exit code `0` when the comparison passes, `1` when a configured regression gate fails, and `2` for invalid reports or operational errors.
+命令生成 `decklint-comparison.html` 与 `decklint-comparison.json`。比较通过时退出码为 `0`，触发回归门禁时为 `1`，报告无效或运行错误时为 `2`。
 
-## 2. Scope and Non-Goals
+## 二、语言与表达合同
 
-### In scope
+- 示例 PPT、案例网站、README 首屏、HTML 比较报告、发布说明和传播材料均以正式中文为主。
+- README 提供清晰的英文入口，但不得让英文内容先于中文核心承诺出现。
+- PPT 使用正式产品报告语气，不使用玩梗、夸张口号、聊天式碎片文案或未经证据支持的营销表述。
+- HTML 人类可读界面采用简体中文；CLI 命令、参数、JSON 字段、Schema 标识、规则 ID 和代码注释继续使用英文，保持开发者接口稳定。
+- “1+1＞2”作为项目目标，不作为反复出现的宣传口号；对外以“生成端与质量基础设施形成可验证闭环”进行正式表述。
+- 中文排版必须避免孤行、标题意外换行、中英文间距混乱和过密段落。
 
-- Deterministic comparison of two `decklint-report/v1` JSON reports.
-- A new public `decklint-comparison/v1` JSON Schema.
-- Score, dimension, severity, and finding-family deltas.
-- Resolved, persistent, and new finding classifications.
-- An offline visual comparison report using the previews already embedded in the two audit reports.
-- A regression gate for CI and Agent workflows.
-- Improved title detection for `ai-generated` decks that use native title text without a PowerPoint title placeholder.
-- An Agent repair-loop guide that consumes the existing audit JSON without duplicating rule logic.
-- A real Ultimate PPT Master before/after case, GitHub Pages proof site, README hero refresh, launch assets, and a v0.2 release.
-- Optional documentation-only cross-linking from Ultimate PPT Master to the pinned external DeckLint release after DeckLint v0.2 is verified.
+## 三、范围与非目标
 
-### Explicitly out of scope
+### 本次范围
 
-- Automatic PPTX modification or a “fix” command.
-- Natural-language editing inside DeckLint.
-- `.decklint.yml`, brand policy packs, SARIF, or PR comments in v0.2.
-- Cloud storage, telemetry, Desktop, Bridge, providers, or model calls.
-- Pixel-diff claims that two slides are aesthetically better.
-- Replacing existing Ultimate PPT Master audit commands or copying DeckLint code into that repository.
+- 确定性比较两个 `decklint-report/v1` JSON 报告。
+- 发布 `decklint-comparison/v1` JSON Schema。
+- 输出总分、五维分数、严重度和问题类别的前后变化。
+- 将 findings 分类为已解决、持续存在和新增。
+- 使用审计报告中已有的页面预览生成离线可视化比较报告。
+- 为 CI 和 Agent 工作流提供回归门禁。
+- 改善 `ai-generated` 档案对“原生标题文本但无 PowerPoint 标题占位符”页面的识别。
+- 提供 Agent 修复闭环指南，直接消费现有审计 JSON，不复制规则逻辑。
+- 完成真实 Ultimate PPT Master 前后对照案例、GitHub Pages、README 首屏改造、发布素材和 v0.2 Release。
+- DeckLint v0.2 验证完成后，在 Ultimate PPT Master 中增加文档级、固定版本、可选的外部质量门禁入口。
 
-## 3. Comparison Contract
+### 明确不做
+
+- 不提供自动修改 PPTX 的 `fix` 命令。
+- 不在 DeckLint 内进行自然语言编辑。
+- v0.2 不加入 `.decklint.yml`、品牌策略、SARIF 或 PR 评论。
+- 不加入云存储、遥测、Desktop、Bridge、Provider 或模型调用。
+- 不通过像素差异宣称页面审美得到改善。
+- 不替换 Ultimate PPT Master 既有审计命令，不把 DeckLint 代码复制回旧仓。
+
+## 四、比较命令合同
 
 ### CLI
 
@@ -56,198 +69,198 @@ decklint compare BEFORE_REPORT AFTER_REPORT
   --fail-on-regression none|low|medium|high|critical
 ```
 
-Defaults are `--output decklint-comparison` and `--fail-on-regression high`.
+默认值为 `--output decklint-comparison` 和 `--fail-on-regression high`。
 
-The comparison command accepts JSON reports only. It validates `schemaVersion == "decklint-report/v1"`, verifies all required fields before comparison, and does not re-open the source PPTX. This keeps the command fast, portable, and suitable for CI artifacts.
+比较命令只接受 JSON 报告。它必须验证 `schemaVersion == "decklint-report/v1"` 及所有必要字段，不重新打开源 PPTX。这样可以保证命令快速、可移植，并可直接消费 CI artifacts。
 
-### Exit behavior
+### 退出行为
 
-- `0`: no new high-confidence finding reaches the configured threshold and the overall score did not decrease.
-- `1`: the overall score decreased or a new high-confidence finding reaches the configured threshold.
-- `2`: a report is missing, malformed, uses an unsupported schema, or output cannot be written.
+- `0`：没有达到阈值的新增高置信 finding，且总分未下降。
+- `1`：总分下降，或新增高置信 finding 达到配置阈值。
+- `2`：报告不存在、JSON 损坏、Schema 不支持，或输出失败。
 
-`--fail-on-regression none` disables the new-finding severity gate but still reports all deltas; it also disables the score-decrease gate so the command becomes observational.
+`--fail-on-regression none` 同时关闭新增问题严重度门禁和分数下降门禁，使比较命令只做观察与报告。
 
-### Comparison schema
+### Comparison Schema
 
-`decklint-comparison/v1` contains:
+`decklint-comparison/v1` 包含：
 
-- tool version and comparison schema version;
-- before/after file name, SHA-256, slide count, profile, renderer, and source report schema;
-- overall and five-dimension before/after/delta values;
-- severity count before/after/delta values;
-- gate configuration, pass/fail state, and machine-readable failure reasons;
-- `resolved[]`, `persistent[]`, and `new[]` finding entries;
-- per-slide before/after previews and finding summaries;
-- deterministic summary text suitable for an Agent handoff.
+- 工具版本和比较 Schema 版本；
+- 前后文件名、SHA-256、页数、profile、renderer 和源报告 Schema；
+- 总分及五个维度的 before、after、delta；
+- 各严重度数量的 before、after、delta；
+- 门禁配置、通过状态和机器可读失败原因；
+- `resolved[]`、`persistent[]`、`new[]`；
+- 逐页前后预览与 findings 摘要；
+- 可直接交给 Agent 的确定性中文摘要。
 
-The schema never includes absolute source paths. JSON output is stable across repeated runs for identical inputs.
+Schema 不包含绝对路径。相同输入多次运行必须生成字节级稳定的 JSON。
 
-## 4. Finding Matching
+## 五、Finding 匹配规则
 
-Audit finding IDs are evidence fingerprints and may change when a slide is regenerated. Comparison therefore uses a deterministic multiset match instead of requiring identical IDs.
+审计 finding ID 包含证据指纹，页面重做后可能变化。因此比较不能要求前后 ID 完全一致，而应使用确定性多重集合匹配：
 
-1. Group findings by `(ruleId, slideIndex)`.
-2. Sort each group by normalized bounding box, shape ID, evidence, and finding ID.
-3. Pair entries in order up to the smaller group size.
-4. Classify paired entries as `persistent`, excess before entries as `resolved`, and excess after entries as `new`.
+1. 按 `(ruleId, slideIndex)` 分组。
+2. 组内按归一化坐标、shape ID、evidence 和 finding ID 排序。
+3. 按顺序配对到较小集合的数量。
+4. 已配对项标记为 `persistent`，before 多出的项标记为 `resolved`，after 多出的项标记为 `new`。
 
-Each comparison entry preserves both original finding objects where available. This makes the classification explainable while tolerating regenerated shape IDs. Moving a problem to another slide is classified as resolved on the old slide and new on the new slide, which is the safer CI interpretation.
+比较项尽可能保留前后两个原始 finding。问题从一页移动到另一页时，在旧页视为已解决、在新页视为新增；这是更保守的 CI 解释。
 
-## 5. AI-Generated Title Semantics
+## 六、AI 生成页面的标题语义
 
-The current accessibility rule requires a populated PowerPoint title placeholder. Generated editable decks often use native text boxes instead, producing a systematic false positive despite a visible title.
+当前无障碍规则要求页面存在已填充的 PowerPoint 标题占位符。许多可编辑的 AI 生成页面使用普通原生文本框作为标题，可能形成系统性误报。
 
-For the `ai-generated` profile only, a slide counts as titled when either:
+仅在 `ai-generated` profile 中，页面满足以下任一条件即可视为有标题：
 
-- it has populated `title` or `ctrTitle` placeholder text; or
-- it has a native text shape in the top 25% of the slide, with an explicit maximum font size of at least 24 pt, non-empty text of at most 160 characters, and a bounding box covering at least 20% of slide width.
+- 存在已填充的 `title` 或 `ctrTitle` 占位符；
+- 存在原生文本形状，位于页面顶部 25% 区域，显式最大字号至少 24 pt，文本长度为 1–160 个字符，且文本框宽度至少覆盖页面宽度的 20%。
 
-The inferred-title evidence is recorded in the normalized model and report. Baseline profile behavior remains unchanged. Decorative text, footer text, and text inside full-slide raster images do not qualify.
+模型和报告必须记录标题来源。Baseline profile 的既有行为保持不变。装饰文字、页脚、小字号文本和全页图片中的栅格化文字不构成语义标题。
 
-This is a deterministic semantic fallback, not an aesthetic judgment.
+这是确定性的语义回退，不是审美判断。
 
-## 6. Architecture and File Boundaries
+## 七、架构和文件边界
 
-The implementation adds focused modules rather than expanding existing report code indefinitely.
+- `src/decklint/comparison.py`：报告校验、确定性匹配、分数变化和门禁结果。
+- `src/decklint/comparison_report.py`：比较 JSON 组装及单文件 HTML 渲染。
+- `src/decklint/cli.py`：新增 `compare` 子命令并映射退出码。
+- `src/decklint/model.py`：提供语义标题推断所需的标准化文本几何信息。
+- `src/decklint/rules.py`：实现 profile 专属标题判断。
+- `src/decklint/report.py`：在每页报告中发布 `titleSource`。
+- `schema/decklint-report-v1.schema.json`：以向后兼容方式允许新增 `titleSource`，不改变 v1 标识。
+- `schema/decklint-comparison-v1.schema.json`：公开比较合同。
+- `tests/test_comparison.py`：匹配、分数变化、门禁、损坏输入和确定性测试。
+- `tests/test_ai_generated_titles.py`：阳性、阴性、边界及 baseline 不变测试。
+- `tests/test_comparison_report.py`：离线 HTML、路径脱敏、预览配对和 Schema 校验。
 
-- `src/decklint/comparison.py`: report validation, deterministic matching, deltas, and gate result.
-- `src/decklint/comparison_report.py`: comparison JSON assembly and self-contained HTML rendering.
-- `src/decklint/cli.py`: route the new `compare` subcommand and map errors to exit codes.
-- `src/decklint/model.py`: expose only the normalized text geometry needed for semantic title inference.
-- `src/decklint/rules.py`: profile-specific title resolution.
-- `src/decklint/report.py`: publish `titleSource` for each audited slide.
-- `schema/decklint-report-v1.schema.json`: allow the additive `titleSource` field without changing the v1 schema identifier.
-- `schema/decklint-comparison-v1.schema.json`: public comparison contract.
-- `tests/test_comparison.py`: matching, deltas, gates, malformed reports, and deterministic output.
-- `tests/test_ai_generated_titles.py`: positive, negative, boundary, and baseline-profile cases.
-- `tests/test_comparison_report.py`: offline HTML, redacted paths, preview pairing, and schema validation.
+比较模块不得读取 ZIP/XML，也不得调用 renderer；它只消费已经验证的审计报告字典。
 
-No comparison module reads ZIP/XML or invokes a renderer. It consumes only validated audit report dictionaries.
+## 八、错误与安全处理
 
-## 7. Error and Safety Handling
+- 解析前拒绝超过 100 MiB 的报告。
+- 使用标准库解析 JSON，并拒绝非 object 根节点。
+- Schema 版本不支持时返回明确的运行错误。
+- HTML 中所有来自报告的字符串必须转义。
+- 不嵌入远程 CSS、JavaScript、图片、统计代码或字体。
+- 缺失预览仅标记为证据不足，不视为 PPT 质量回归。
+- 不访问 finding evidence 中的任何 URL。
+- JSON 和 HTML 不泄露输入报告的绝对路径。
+- 两份报告完成验证且比较组装成功后才写输出文件。
 
-- Reject reports larger than 100 MiB before parsing.
-- Parse JSON with standard-library code and reject non-object roots.
-- Reject unsupported schema versions with a clear operational error.
-- Escape every report-derived string inserted into HTML.
-- Embed no remote CSS, JavaScript, images, analytics, or fonts.
-- Treat missing previews as an available-data limitation, not a deck regression.
-- Never follow URLs found in finding evidence.
-- Never reveal the input report’s absolute path in JSON or HTML.
-- Write outputs only after both reports validate and comparison assembly succeeds.
+## 九、Ultimate PPT Master 联合案例
 
-## 8. Ultimate PPT Master Proof Case
+### 叙事结构
 
-### Narrative
+创建一份 9 页、16:9、可编辑的正式中文 PowerPoint，标题为《从生成到可交付》，副标题为“AI 演示文稿质量闭环”。目标受众为 AI 开发者、演示文稿创作者和 GitHub 用户。
 
-Create a 9-slide editable 16:9 PowerPoint titled “从生成到可交付”. The audience is AI builders, presentation creators, and GitHub users. The story is:
+1. AI 已经可以生成页面，但交付质量仍需证据。
+2. Ultimate PPT Master 生成可编辑初稿。
+3. DeckLint 在本地审计结构质量。
+4. Findings 转化为边界清晰的逐页修复清单。
+5. Ultimate PPT Master 只重做受影响页面。
+6. DeckLint 再次审计并比较。
+7. 最终 PPT 仍然可编辑且不离开本地。
+8. 两个工具保持清晰分工。
+9. 以可复现命令结束，而非泛化宣传口号。
 
-1. A prompt can generate slides, but delivery quality needs evidence.
-2. Ultimate PPT Master creates the editable draft.
-3. DeckLint audits structural quality locally.
-4. Findings become a bounded repair brief.
-5. Ultimate PPT Master regenerates only affected slides.
-6. DeckLint re-audits and compares.
-7. The final deck remains editable and private.
-8. The two tools keep separate responsibilities.
-9. Closing call to try the loop.
+### 生成纪律
 
-### Generation discipline
+- 使用已安装的 `ultimate-ppt-master` Skill，选择可编辑 PPTX 模式。
+- 内容来源只使用 DeckLint 与 Ultimate PPT Master 的公开仓库资料。
+- 严格执行 Strategist、Eight Confirmations、Executor、逐页 SVG、质量检查、讲稿、finalize 和 export 门禁。
+- 保留第一份合法结构初稿为 `before.pptx`；不得为了降低分数而人为损坏或蓄意制造错误。
+- 使用 v0.2 `ai-generated` profile 审计 `before.pptx`。
+- 将真实高置信 findings 转换为逐页修复台账。
+- 只重做受影响页面，并导出独立的 `after.pptx`。
+- 再次审计并生成比较报告。
 
-- Use the installed `ultimate-ppt-master` skill in editable PPTX mode.
-- Use only public DeckLint and Ultimate PPT Master repository material as content sources.
-- Follow the skill’s Strategist, Eight Confirmations, Executor, sequential SVG generation, quality checker, notes, finalize, and export gates.
-- Preserve the first legitimate structural draft as `before.pptx`; do not manufacture corruption or sabotage a slide solely to lower its score.
-- Audit `before.pptx` with the v0.2 `ai-generated` profile.
-- Convert its real high-confidence findings into a slide-scoped repair ledger.
-- Regenerate only affected pages and export `after.pptx` as a distinct file.
-- Re-audit and create the comparison report.
+若初稿没有可修复的高置信 finding，可以依据真实低置信 warning 和人工视觉 QA 进行优化，但不得把提示性改动包装为分数证明。公开案例必须区分“规则证据支持的修复”和“人工视觉润色”。
 
-If the first draft has no actionable high-confidence findings, use real low-confidence warnings and human visual QA to refine the deck, but do not present advisory changes as score-proven improvements. The public case must state exactly which changes were score-backed and which were visual polish.
+### 案例验收
 
-### Case acceptance
+- `after.pptx` 不得出现新的 high/critical finding。
+- 总分提高，且任何评分维度不得下降。
+- 至少一个真实 finding 被标记为已解决；若没有，则必须将案例表述为“清洁生成验证”，不得称为修复成功。
+- 每项公开修复对应 finding ID，或明确标为独立视觉 QA 项。
+- 两份 PPTX 均能打开并渲染相同页数，且保留原生可编辑文字和形状。
+- 修复所有非预期重叠、裁切和换行问题。
 
-- `after.pptx` has no new high/critical finding.
-- Overall score increases, and no scored dimension decreases.
-- At least one real finding is classified as resolved; otherwise the case is described as a clean-generation verification rather than a repair success.
-- Every claimed repair maps to a finding ID or a separately labeled visual-QA note.
-- Both PPTX files open, render the expected page count, and retain native editable text/shapes.
-- All unintended overlap, clipping, and wrapping issues are fixed.
+## 十、公开证明与仓库装修
 
-## 9. Public Proof and Repository Decoration
+DeckLint 仓库新增：
 
-The repository adds:
+- `examples/ultimate-ppt-master-proof/before.pptx`；
+- `examples/ultimate-ppt-master-proof/after.pptx`；
+- 前后两份审计 JSON/HTML；
+- 比较 JSON/HTML；
+- 正式中文案例说明和修复台账；
+- `site/index.html` 中文优先单页案例站，不使用追踪代码；
+- `.github/workflows/pages.yml` Pages 部署工作流；
+- 使用真实分数变化和已解决问题更新 README 首屏；
+- 10 秒前后对照 GIF；
+- 1200×630 `assets/social-preview.png`；
+- `docs/launch-kit.md` 中文主文及简短英文发布摘要。
 
-- `examples/ultimate-ppt-master-proof/before.pptx`
-- `examples/ultimate-ppt-master-proof/after.pptx`
-- before/after audit JSON and HTML reports;
-- comparison JSON and HTML reports;
-- a concise case study with a repair ledger;
-- `site/index.html`, a single-page public story with local assets and no tracking;
-- `.github/workflows/pages.yml` for GitHub Pages deployment;
-- a refreshed README hero with the real score delta and a 10-second before/after GIF;
-- `assets/social-preview.png` in 1200×630 format;
-- `docs/launch-kit.md` with concise Chinese and English launch copy, demo commands, and integration snippets.
+Pages 上线后，将仓库 homepage URL 指向已验证的 Pages 地址。Topics 包含 `powerpoint`、`pptx`、`linter`、`presentation`、`accessibility`、`ai-agents` 和 `github-actions`。Release 附带 wheel、sdist、两份 PPTX 和比较 HTML。
 
-After Pages deployment, the repository homepage URL points to the verified Pages URL. Repository topics include `powerpoint`, `pptx`, `linter`, `presentation`, `accessibility`, `ai-agents`, and `github-actions`. The release attaches wheel, sdist, the two PPTX files, and the comparison HTML.
+在 PyPI 真正发布前，README 不得宣称 `uvx decklint` 已可直接使用。授权前以 Release wheel 的可执行命令为主；Trusted Publishing 成功后切换为 `uvx decklint`，并在全新环境中验证。
 
-The README must not claim `uvx decklint` works until PyPI actually publishes the package. Before PyPI authorization, it leads with a release-wheel command; after trusted publishing succeeds, it switches to the canonical `uvx decklint` command and verifies it in a clean environment.
+## 十一、跨仓边界
 
-## 10. Cross-Repository Boundary
+只有在 DeckLint `v0.2.0` 和公开资产全部验证后，Ultimate PPT Master 才增加文档级集成：
 
-Only after DeckLint `v0.2.0` and its public artifacts pass verification may Ultimate PPT Master receive a documentation-only integration:
+- 链接 DeckLint 联合案例；
+- 提供固定版本的 `uvx decklint==0.2.0 audit` 与 `compare` 可选流程；
+- 明确 DeckLint 是外部 MIT 质量门禁；
+- 保留旧审计命令，不增加 DeckLint 强制运行时依赖。
 
-- link to the DeckLint proof case;
-- show an optional pinned `uvx decklint==0.2.0 audit` and `compare` loop;
-- state that DeckLint is an external MIT quality gate;
-- preserve existing audit commands and avoid adding DeckLint as a hard runtime dependency.
+不复制 DeckLint 源码，不把 Ultimate PPT Master 的生成器、模板、Provider、Desktop 或 Bridge 代码迁入 DeckLint。
 
-No DeckLint source is copied back. No Ultimate PPT Master generator, template, provider, Desktop, or Bridge code moves into DeckLint.
+## 十二、测试与发布门禁
 
-## 11. Tests and Release Gates
+### 自动化门禁
 
-### Automated
+- Python 3.10–3.13，macOS、Windows、Linux 全矩阵。
+- v0.1 审计与 Schema 行为保持向后兼容。
+- 每个比较分类器具备阳性、阴性、边界、重复项和损坏报告测试。
+- `decklint-comparison/v1` 同时校验动态报告与仓库内公开案例。
+- 相同输入多次比较生成字节级一致的 JSON 和 HTML。
+- 比较 HTML 完全离线，不含网络请求和绝对路径。
+- 回归门禁覆盖分数下降、各阈值新增问题、`none` 和退出码 `2`。
+- AI 标题推断覆盖占位符、语义标题、页脚拒绝、小字号拒绝、栅格化拒绝及 baseline 不变。
+- GitHub Pages、Action `v0.2` 标签、wheel/sdist、全新安装、`python -m decklint`、console script 和 `uvx` 全部验证。
+- 依赖漏洞与许可证检查通过。
 
-- Python 3.10–3.13 on macOS, Windows, and Linux.
-- Existing v0.1 audit/schema behavior remains backward compatible.
-- Every comparison classifier has positive, negative, boundary, duplicate, and malformed-report tests.
-- `decklint-comparison/v1` validates both generated and committed proof reports.
-- Repeated comparison runs produce byte-identical JSON and HTML.
-- Comparison HTML opens offline and contains no network URL or absolute path.
-- Regression gates cover score decrease, new findings at every threshold, `none`, and exit code `2` errors.
-- AI-generated title inference covers placeholder, inferred title, footer rejection, small text rejection, raster-only rejection, and unchanged baseline behavior.
-- GitHub Pages build, Action v0.2 tag, wheel/sdist, clean install, `python -m decklint`, console script, and `uvx` are verified.
-- Dependency vulnerability and license checks pass.
+### 人工与视觉门禁
 
-### Manual and visual
+- 全尺寸逐页检查 before 和 after PPT。
+- 在桌面及窄屏视口检查比较 HTML 与案例站。
+- 验证 Pages 链接、Release assets、README、仓库 metadata 和双仓互链。
+- 确认仓库不包含私有源材料、绝对本地路径、密钥、批注或个人元数据。
+- 中文标题、正文、标点、中英文间距及字体回退均通过人工检查。
 
-- Render and inspect every slide in before and after decks at full size.
-- Inspect comparison HTML at desktop and narrow viewport widths.
-- Verify all Pages links, release assets, README proof links, repository metadata, and dual-repo links.
-- Confirm no private source, absolute local path, secret, annotation, or user metadata is committed.
+## 十三、发布顺序
 
-## 12. Release Sequence
+1. 在隔离分支实现 compare 与标题语义，并完成验证。
+2. 使用 Ultimate PPT Master 生成合法 before deck。
+3. 审计、修复、局部重做、复审并生成证明资产。
+4. 完成 Pages、README、发布材料和中文案例。
+5. 本地门禁与代码复审通过后合并 `main`。
+6. 等待 `main` 全部 CI 通过。
+7. 发布 `v0.2.0`、更新 `v0`、附加验证资产，并等待 tag CI。
+8. 启用并验证 GitHub Pages，更新仓库 homepage。
+9. 完成 PyPI Trusted Publisher 授权并发布 `0.2.0`，在全新环境验证 `uvx decklint`。
+10. 在 Ultimate PPT Master 增加固定版本的可选文档入口，并验证其自身 CI。
 
-1. Implement and verify comparison plus title semantics on an isolated feature branch.
-2. Generate the legitimate Ultimate PPT Master before deck.
-3. Audit, repair, regenerate, re-audit, and build the proof assets.
-4. Add the Pages site, README proof, launch kit, and release documentation.
-5. Merge to `main` after local and review gates pass.
-6. Wait for all `main` CI jobs to pass.
-7. Publish `v0.2.0`, update `v0`, attach verified artifacts, and wait for tag CI.
-8. Enable and verify GitHub Pages; update repository homepage metadata.
-9. Complete PyPI trusted-publisher authorization and publish `0.2.0`; verify `uvx decklint` from a clean environment.
-10. Add the optional pinned documentation link in Ultimate PPT Master and verify its own CI.
+## 十四、完成定义
 
-## 13. Success Definition
+发布完成时，访客必须能够：
 
-The release is complete only when a visitor can:
-
-1. understand the product from the README first screen;
-2. install or run the exact documented version successfully;
-3. audit a PPTX and compare before/after reports offline;
-4. inspect a genuine Ultimate PPT Master repair case with traceable evidence;
-5. use `kdnsna/decklint@v0` in CI;
-6. open the public Pages story and v0.2 release assets;
-7. follow the optional cross-link from Ultimate PPT Master without either repository becoming coupled.
+1. 从 README 中文首屏理解产品；
+2. 按文档成功安装或运行准确版本；
+3. 离线审计 PPTX 并比较前后报告；
+4. 查看真实 Ultimate PPT Master 修复案例及可追踪证据；
+5. 在 CI 中使用 `kdnsna/decklint@v0`；
+6. 打开 Pages 案例站和 v0.2 Release assets；
+7. 从 Ultimate PPT Master 的可选入口进入质量闭环，且两个仓库仍保持解耦。
